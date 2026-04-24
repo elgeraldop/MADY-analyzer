@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MADY - Analizador de Inmuebles Madrid</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0D1117;
+  --surface: #161B22;
+  --surface2: #1C2128;
+  --surface3: #21262D;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --text: #E6EDF3;
+  --text2: #8B949E;
+  --text3: #484F58;
+  --red: #F85149;
+  --red-bg: rgba(248,81,73,0.12);
+  --amber: #E3B341;
+  --amber-bg: rgba(227,179,65,0.12);
+  --green: #3FB950;
+  --green-bg: rgba(63,185,80,0.12);
+  --blue: #58A6FF;
+  --blue-bg: rgba(88,166,255,0.10);
+  --mady: #FF4500;
+  --mady-soft: rgba(255,69,0,0.12);
+  --mady-border: rgba(255,69,0,0.3);
+  --radius: 8px;
+  --radius-lg: 12px;
+  --shadow: 0 4px 20px rgba(0,0,0,0.4);
+  --trans: 0.18s ease;
+  --gap: 20px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{height:100%;scroll-behavior:smooth;}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6;font-size:14px;-webkit-font-smoothing:antialiased;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;}
+input,textarea,select{font-family:inherit;}
+a{color:var(--blue);text-decoration:none;}
+
+.topbar{background:var(–surface);border-bottom:1px solid var(–border);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.topbar-brand{display:flex;align-items:center;gap:10px;}
+.brand-mark{width:34px;height:34px;background:var(–mady);border-radius:var(–radius);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;letter-spacing:-0.5px;}
+.brand-name{font-size:16px;font-weight:700;color:var(–text);}
+.brand-sub{font-size:11px;color:var(–text2);margin-top:1px;}
+.topbar-right{display:flex;align-items:center;gap:8px;}
+.topbar-stat{display:flex;align-items:center;gap:6px;font-size:12px;color:var(–text2);background:var(–surface2);border:1px solid var(–border);border-radius:20px;padding:4px 12px;}
+.topbar-stat span{font-weight:600;color:var(–text);}
+.btn{height:34px;padding:0 14px;border-radius:var(–radius);font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px;transition:all var(–trans);white-space:nowrap;cursor:pointer;font-family:inherit;}
+.btn-ghost{border:1px solid var(–border2);color:var(–text2);background:none;}
+.btn-ghost:hover{background:var(–surface2);color:var(–text);}
+
+.main{max-width:1100px;margin:0 auto;padding:var(–gap);display:grid;grid-template-columns:1fr 360px;gap:var(–gap);}
+
+.card{background:var(–surface);border:1px solid var(–border);border-radius:var(–radius-lg);padding:20px;margin-bottom:var(–gap);}
+.card-title{font-size:13px;font-weight:700;color:var(–text);margin-bottom:14px;display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:0.04em;}
+.card-title-dot{width:6px;height:6px;border-radius:50%;background:var(–mady);flex-shrink:0;}
+
+.input-group{margin-bottom:14px;}
+.input-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(–text2);margin-bottom:6px;display:block;}
+.input-field{width:100%;background:var(–surface2);border:1px solid var(–border2);border-radius:var(–radius);color:var(–text);padding:10px 14px;font-size:13px;outline:none;transition:border-color var(–trans);}
+.input-field:focus{border-color:var(–mady);}
+.input-field::placeholder{color:var(–text3);}
+.textarea-field{width:100%;background:var(–surface2);border:1px solid var(–border2);border-radius:var(–radius);color:var(–text);padding:12px 14px;font-size:12px;outline:none;transition:border-color var(–trans);resize:vertical;min-height:130px;line-height:1.6;font-family:‘DM Mono’,monospace;}
+.textarea-field:focus{border-color:var(–mady);}
+.textarea-field::placeholder{color:var(–text3);font-family:‘DM Sans’,sans-serif;}
+.select-field{width:100%;background:var(–surface2);border:1px solid var(–border2);border-radius:var(–radius);color:var(–text);padding:10px 14px;font-size:13px;outline:none;cursor:pointer;}
+.select-field:focus{border-color:var(–mady);}
+.input-hint{font-size:11px;color:var(–text3);margin-top:4px;}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+.btn-analyze{width:100%;height:48px;border-radius:var(–radius);background:var(–mady);color:#fff;border:none;font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all var(–trans);font-family:inherit;letter-spacing:0.02em;}
+.btn-analyze:hover{background:#E03D00;}
+.btn-analyze:active{transform:scale(0.98);}
+.btn-analyze:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+
+@keyframes spin{to{transform:rotate(360deg);}}
+.spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite;display:none;flex-shrink:0;}
+
+.error-box{background:var(–red-bg);border:1px solid rgba(248,81,73,0.25);border-radius:var(–radius);padding:12px 16px;font-size:12px;color:var(–red);margin-top:10px;display:none;}
+.error-box.visible{display:block;}
+
+.result-area{display:none;}
+.result-area.visible{display:block;}
+
+.verdict-card{border:1px solid var(–border);border-radius:var(–radius-lg);overflow:hidden;margin-bottom:var(–gap);}
+.verdict-header{padding:20px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.verdict-header.tomar{background:rgba(63,185,80,0.10);border-bottom:1px solid rgba(63,185,80,0.2);}
+.verdict-header.negociar{background:rgba(227,179,65,0.10);border-bottom:1px solid rgba(227,179,65,0.2);}
+.verdict-header.descartar{background:rgba(248,81,73,0.10);border-bottom:1px solid rgba(248,81,73,0.2);}
+.verdict-left{display:flex;align-items:center;gap:12px;}
+.verdict-icon{font-size:30px;}
+.verdict-small{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;opacity:0.7;margin-bottom:3px;}
+.verdict-big{font-size:24px;font-weight:800;line-height:1;}
+.verdict-header.tomar .verdict-big{color:var(–green);}
+.verdict-header.negociar .verdict-big{color:var(–amber);}
+.verdict-header.descartar .verdict-big{color:var(–red);}
+.verdict-score-wrap{text-align:right;}
+.verdict-score{font-size:44px;font-weight:800;line-height:1;font-family:‘DM Mono’,monospace;}
+.verdict-header.tomar .verdict-score{color:var(–green);}
+.verdict-header.negociar .verdict-score{color:var(–amber);}
+.verdict-header.descartar .verdict-score{color:var(–red);}
+.verdict-score-sub{font-size:11px;color:var(–text2);margin-top:2px;}
+.verdict-body{padding:20px 24px;background:var(–surface);}
+.verdict-reason{font-size:13px;color:var(–text);line-height:1.7;border-left:3px solid var(–border2);padding-left:14px;margin-bottom:18px;}
+
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px;}
+.stat-item{background:var(–surface2);border:1px solid var(–border);border-radius:var(–radius);padding:12px 14px;}
+.stat-label{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(–text3);margin-bottom:4px;}
+.stat-value{font-size:17px;font-weight:700;color:var(–text);font-family:‘DM Mono’,monospace;}
+.stat-value.green{color:var(–green);}
+.stat-value.amber{color:var(–amber);}
+.stat-value.red{color:var(–red);}
+.stat-sub{font-size:10px;color:var(–text3);margin-top:2px;}
+
+.breakdown-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(–text3);margin-bottom:10px;}
+.breakdown-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(–border);font-size:13px;}
+.breakdown-row:last-child{border-bottom:none;}
+.br-label{color:var(–text2);}
+.br-value{font-weight:600;color:var(–text);font-family:‘DM Mono’,monospace;}
+.br-value.green{color:var(–green);}
+.br-value.amber{color:var(–amber);}
+.br-value.red{color:var(–red);}
+
+.outreach-box{background:var(–surface2);border:1px solid var(–border);border-radius:var(–radius);padding:16px;margin-bottom:12px;}
+.outreach-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.outreach-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(–text3);}
+.outreach-text{font-size:12px;color:var(–text);line-height:1.7;white-space:pre-wrap;}
+.btn-copy{font-size:11px;font-weight:600;padding:4px 10px;border:1px solid var(–border2);border-radius:var(–radius);color:var(–text2);background:none;cursor:pointer;transition:all var(–trans);font-family:inherit;}
+.btn-copy:hover{background:var(–surface3);color:var(–text);}
+.btn-copy.copied{border-color:var(–green);color:var(–green);}
+
+.bar-chart{margin-bottom:8px;}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.bar-label{font-size:11px;color:var(–text3);width:100px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bar-track{flex:1;height:6px;background:var(–surface3);border-radius:3px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:3px;transition:width 0.6s ease;}
+.bar-val{font-size:11px;font-family:‘DM Mono’,monospace;color:var(–text2);min-width:50px;text-align:right;}
+
+.history-list{display:flex;flex-direction:column;gap:8px;}
+.history-item{background:var(–surface2);border:1px solid var(–border);border-radius:var(–radius);padding:10px 12px;cursor:pointer;transition:all var(–trans);display:flex;align-items:center;gap:10px;}
+.history-item:hover{border-color:var(–border2);background:var(–surface3);}
+.hi-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.hi-info{flex:1;min-width:0;}
+.hi-title{font-size:12px;font-weight:500;color:var(–text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hi-meta{font-size:10px;color:var(–text3);margin-top:1px;}
+.hi-score{font-size:13px;font-weight:700;font-family:‘DM Mono’,monospace;flex-shrink:0;}
+.empty-history{text-align:center;padding:28px 16px;color:var(–text3);font-size:12px;line-height:1.8;}
+
+.guide-steps{display:flex;flex-direction:column;gap:10px;}
+.guide-step{display:flex;gap:12px;align-items:flex-start;}
+.gs-num{width:22px;height:22px;border-radius:50%;background:var(–mady-soft);border:1px solid var(–mady-border);color:var(–mady);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.gs-text{font-size:12px;color:var(–text2);line-height:1.5;}
+.gs-text strong{color:var(–text);font-weight:600;}
+
+.zone-table{width:100%;border-collapse:collapse;font-size:11px;}
+.zone-table th{text-align:left;color:var(–text3);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;padding:4px 0;border-bottom:1px solid var(–border);}
+.zone-table td{padding:6px 0;border-bottom:1px solid var(–border);color:var(–text2);}
+.zone-table td:last-child{text-align:right;font-family:‘DM Mono’,monospace;font-weight:600;color:var(–text);}
+.zone-table tr:last-child td{border-bottom:none;}
+
+.ratio-pill{display:flex;align-items:center;gap:10px;padding:10px;border-radius:var(–radius);margin-bottom:8px;}
+.ratio-num{font-size:18px;font-weight:800;font-family:‘DM Mono’,monospace;min-width:48px;}
+.ratio-info-label{font-size:11px;font-weight:700;}
+.ratio-info-sub{font-size:11px;margin-top:1px;}
+
+@media (max-width:800px){
+.main{grid-template-columns:1fr;}
+.stats-grid{grid-template-columns:repeat(2,1fr);}
+.topbar{padding:0 14px;}
+.brand-sub{display:none;}
+.grid-2{grid-template-columns:1fr;}
+}
+</style>
+
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-brand">
+    <div class="brand-mark">M</div>
+    <div>
+      <div class="brand-name">MADY Analyzer</div>
+      <div class="brand-sub">Inteligencia de mercado Madrid</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="topbar-stat">Hoy: <span id="stat-today">0</span></div>
+    <div class="topbar-stat">Total: <span id="stat-total">0</span></div>
+    <div style="position:relative;display:inline-block" id="portales-wrap">
+      <button class="btn btn-ghost" id="btn-portales" style="gap:6px">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c-2 2-3 4-3 6s1 4 3 6M8 2c2 2 3 4 3 6s-1 4-3 6"/></svg>
+        Portales de pisos
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 3.5l3 3 3-3"/></svg>
+      </button>
+      <div id="portales-menu" style="display:none;position:absolute;right:0;top:38px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:6px;min-width:180px;z-index:200;box-shadow:var(--shadow)">
+        <a href="https://www.idealista.com/alquiler-habitaciones/madrid-provincia/" target="_blank" rel="noopener" style="display:block;padding:7px 10px;font-size:12px;color:var(--text2);border-radius:4px;transition:background var(--trans)" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='transparent'">Idealista</a>
+        <a href="https://www.fotocasa.es/es/alquiler/habitaciones/madrid-capital/todas-las-zonas/l" target="_blank" rel="noopener" style="display:block;padding:7px 10px;font-size:12px;color:var(--text2);border-radius:4px;transition:background var(--trans)" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='transparent'">Fotocasa</a>
+        <a href="https://www.pisos.com/alquiler/pisos-madrid/" target="_blank" rel="noopener" style="display:block;padding:7px 10px;font-size:12px;color:var(--text2);border-radius:4px;transition:background var(--trans)" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='transparent'">Pisos.com</a>
+        <a href="https://habitaclia.com/habitaciones-en-alquiler-en-madrid.htm" target="_blank" rel="noopener" style="display:block;padding:7px 10px;font-size:12px;color:var(--text2);border-radius:4px;transition:background var(--trans)" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='transparent'">Habitaclia</a>
+        <a href="https://www.badi.com/es/rooms/madrid" target="_blank" rel="noopener" style="display:block;padding:7px 10px;font-size:12px;color:var(--text2);border-radius:4px;transition:background var(--trans)" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='transparent'">Badi</a>
+        <a href="https://es.spareroom.com/flatshare/spain/madrid" target="_blank" rel="noopener" style="display:block;padding:7px 10px;font-size:12px;color:var(--text2);border-radius:4px;transition:background var(--trans)" onmouseover="this.style.background='var(--surface2)'" onmouseout="this.style.background='transparent'">SpareRoom</a>
+        <div style="height:1px;background:var(--border);margin:4px 0"></div>
+        <div style="padding:7px 10px;font-size:10px;color:var(--text3)">Pega el link de cualquier portal en el analizador</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- COLUMNA IZQUIERDA -->
+
+  <div>
+
+```
+<div class="card">
+  <div class="card-title"><div class="card-title-dot"></div>Paso 1 - Link y texto del anuncio</div>
+
+  <div class="input-group">
+    <label class="input-label">URL del anuncio</label>
+    <input class="input-field" type="url" id="input-url" placeholder="https://www.idealista.com/inmueble/... o cualquier portal de pisos">
+    <div class="input-hint">Cualquier portal: Idealista, Fotocasa, Pisos.com, Badi, SpareRoom, Habitaclia...</div>
+  </div>
+
+  <div class="input-group">
+    <label class="input-label">Texto del anuncio</label>
+    <textarea class="textarea-field" id="input-texto" placeholder="Copia y pega aqui el titulo y descripcion completa del anuncio. Incluye precio, zona, m2, habitaciones, extras y todo lo que aparezca.&#10;&#10;La IA extraera automaticamente todos los datos relevantes."></textarea>
+    <div class="input-hint">Mas texto = analisis mas preciso. Copia todo lo que aparece en el anuncio.</div>
+  </div>
+
+  <div class="grid-2">
+    <div class="input-group" style="margin-bottom:0">
+      <label class="input-label">Tipo de operacion</label>
+      <select class="select-field" id="input-tipo">
+        <option value="habitacion">Habitacion en piso compartido</option>
+        <option value="piso-completo">Piso completo para subarrendar</option>
+      </select>
+    </div>
+    <div class="input-group" style="margin-bottom:0">
+      <label class="input-label">Precio pedido (EUR/mes)</label>
+      <input class="input-field" type="number" id="input-precio" placeholder="Ej: 650">
+      <div class="input-hint">Si no lo pegas en el texto</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title"><div class="card-title-dot"></div>Paso 2 - Numeros de negocio MADY</div>
+
+  <div class="grid-2" style="margin-bottom:14px">
+    <div class="input-group" style="margin-bottom:0">
+      <label class="input-label">Tu oferta al propietario (EUR/mes)</label>
+      <input class="input-field" type="number" id="input-oferta" placeholder="Ej: 580">
+      <div class="input-hint">Precio objetivo de cierre</div>
+    </div>
+    <div class="input-group" style="margin-bottom:0">
+      <label class="input-label">Precio por habitacion a inquilino</label>
+      <input class="input-field" type="number" id="input-hab-precio" placeholder="Ej: 750">
+      <div class="input-hint">Lo que cobraras cada hab.</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:14px">
+    <div class="input-group" style="margin-bottom:0">
+      <label class="input-label">Habitaciones a gestionar</label>
+      <input class="input-field" type="number" id="input-num-habs" placeholder="Ej: 3" min="1" max="10">
+    </div>
+    <div class="input-group" style="margin-bottom:0">
+      <label class="input-label">Comision MADY por colocacion</label>
+      <input class="input-field" type="number" id="input-comision" placeholder="200" value="200">
+      <div class="input-hint">EUR por inquilino colocado</div>
+    </div>
+  </div>
+
+  <button class="btn-analyze" id="btn-analyze">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/></svg>
+    <span id="btn-text">Analizar con IA</span>
+    <div class="spinner" id="spinner"></div>
+  </button>
+  <div class="error-box" id="error-box"></div>
+</div>
+
+<!-- RESULTADO -->
+<div class="result-area" id="result-area">
+
+  <div class="verdict-card">
+    <div class="verdict-header" id="verdict-header">
+      <div class="verdict-left">
+        <div class="verdict-icon" id="verdict-icon">--</div>
+        <div>
+          <div class="verdict-small">Veredicto MADY</div>
+          <div class="verdict-big" id="verdict-label">--</div>
+        </div>
+      </div>
+      <div class="verdict-score-wrap">
+        <div class="verdict-score" id="verdict-score">--</div>
+        <div class="verdict-score-sub">Score / 100</div>
+      </div>
+    </div>
+    <div class="verdict-body">
+      <div class="verdict-reason" id="verdict-reason"></div>
+      <div class="stats-grid" id="stats-grid"></div>
+      <div class="breakdown-title">Analisis financiero detallado</div>
+      <div id="breakdown-rows"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="card-title-dot"></div>Comparativa de mercado por zona</div>
+    <div class="bar-chart" id="bar-chart"></div>
+    <div style="font-size:11px;color:var(--text3);margin-top:6px">Precios medios de referencia mercado Madrid 2025-2026</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="card-title-dot"></div>Mensajes de contacto al propietario</div>
+    <div class="outreach-box">
+      <div class="outreach-header">
+        <div class="outreach-label">WhatsApp / Mensaje directo</div>
+        <button class="btn-copy" id="btn-copy-msg">Copiar</button>
+      </div>
+      <div class="outreach-text" id="outreach-msg"></div>
+    </div>
+    <div class="outreach-box">
+      <div class="outreach-header">
+        <div class="outreach-label">Email formal</div>
+        <button class="btn-copy" id="btn-copy-email">Copiar</button>
+      </div>
+      <div class="outreach-text" id="outreach-email"></div>
+    </div>
+  </div>
+
+</div>
+```
+
+  </div>
+
+  <!-- COLUMNA DERECHA -->
+
+  <div>
+
+```
+<div class="card">
+  <div class="card-title"><div class="card-title-dot"></div>Como usar MADY Analyzer</div>
+  <div class="guide-steps">
+    <div class="guide-step">
+      <div class="gs-num">1</div>
+      <div class="gs-text"><strong>Abre el anuncio</strong> en Idealista o Fotocasa. Copia la URL completa del navegador.</div>
+    </div>
+    <div class="guide-step">
+      <div class="gs-num">2</div>
+      <div class="gs-text"><strong>Selecciona todo el texto</strong> del anuncio y pegalo en el cuadro. Incluye titulo, descripcion, precio y extras.</div>
+    </div>
+    <div class="guide-step">
+      <div class="gs-num">3</div>
+      <div class="gs-text"><strong>Completa los numeros MADY:</strong> tu oferta, precio por habitacion y cuantas habs vas a gestionar.</div>
+    </div>
+    <div class="guide-step">
+      <div class="gs-num">4</div>
+      <div class="gs-text"><strong>Haz click en Analizar.</strong> La IA extrae los datos y calcula el veredicto con estadisticas completas.</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title"><div class="card-title-dot"></div>Precios de referencia Madrid</div>
+  <table class="zone-table">
+    <thead><tr><th>Zona</th><th>Hab. media</th></tr></thead>
+    <tbody>
+      <tr><td>Salamanca / Retiro</td><td>950 EUR</td></tr>
+      <tr><td>Chamberi / Malasana</td><td>850 EUR</td></tr>
+      <tr><td>Centro / Sol / Gran Via</td><td>800 EUR</td></tr>
+      <tr><td>Lavapies / Embajadores</td><td>700 EUR</td></tr>
+      <tr><td>Arguelles / Moncloa</td><td>780 EUR</td></tr>
+      <tr><td>Las Tablas / Fuencarral</td><td>720 EUR</td></tr>
+      <tr><td>Carabanchel / Usera</td><td>580 EUR</td></tr>
+      <tr><td>Vallecas</td><td>520 EUR</td></tr>
+      <tr><td>Leganes / Getafe</td><td>480 EUR</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <div class="card-title"><div class="card-title-dot"></div>Guia de ratios MADY</div>
+  <div class="ratio-pill" style="background:var(--green-bg);border:1px solid rgba(63,185,80,0.2)">
+    <div class="ratio-num" style="color:var(--green)">2.0x</div>
+    <div><div class="ratio-info-label" style="color:var(--green)">TOMAR</div><div class="ratio-info-sub" style="color:var(--text2)">Ingresos dobles vs coste. Ejecutar.</div></div>
+  </div>
+  <div class="ratio-pill" style="background:var(--amber-bg);border:1px solid rgba(227,179,65,0.2)">
+    <div class="ratio-num" style="color:var(--amber)">1.5x</div>
+    <div><div class="ratio-info-label" style="color:var(--amber)">NEGOCIAR</div><div class="ratio-info-sub" style="color:var(--text2)">Rentable si bajas el precio pedido.</div></div>
+  </div>
+  <div class="ratio-pill" style="background:var(--red-bg);border:1px solid rgba(248,81,73,0.2);margin-bottom:0">
+    <div class="ratio-num" style="color:var(--red)">1.2x</div>
+    <div><div class="ratio-info-label" style="color:var(--red)">DESCARTAR</div><div class="ratio-info-sub" style="color:var(--text2)">Margen insuficiente. Pasa al siguiente.</div></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title"><div class="card-title-dot"></div>Historial de analisis</div>
+  <div class="history-list" id="history-list">
+    <div class="empty-history">Sin analisis aun.<br>El primero tarda 10 segundos.</div>
+  </div>
+</div>
+```
+
+  </div>
+</div>
+
+<script>
+(function() {
+"use strict";
+
+var HISTORY = [];
+var lastResult = null;
+
+var ZONAS = {
+  "salamanca":950,"retiro":900,"chamberi":860,"malasana":850,
+  "chueca":830,"sol":800,"gran via":800,"lavapies":700,
+  "embajadores":700,"arguelles":780,"moncloa":775,"tetuan":720,
+  "fuencarral":720,"las tablas":720,"vallecas":520,"carabanchel":580,
+  "usera":580,"ciudad lineal":640,"hortaleza":680,"barajas":650,
+  "moratalaz":600,"viclavaro":580,"san blas":600,"latina":620,
+  "getafe":480,"leganes":480,"mostoles":460,"alcorcon":470,
+  "nuevos ministerios":730,"atocha":750,"opera":790
+};
+
+function loadHistory() {
+  try { HISTORY = JSON.parse(localStorage.getItem("mady_h") || "[]"); } catch(e) { HISTORY = []; }
+  renderHistory();
+  updateStats();
+}
+function saveHistory() {
+  try { localStorage.setItem("mady_h", JSON.stringify(HISTORY.slice(-20))); } catch(e) {}
+}
+function updateStats() {
+  var today = new Date().toDateString();
+  var tc = HISTORY.filter(function(h) { return new Date(h.fecha).toDateString() === today; }).length;
+  var st = document.getElementById("stat-today");
+  var tot = document.getElementById("stat-total");
+  if (st) st.textContent = tc;
+  if (tot) tot.textContent = HISTORY.length;
+}
+function renderHistory() {
+  var el = document.getElementById("history-list"); if (!el) return;
+  if (!HISTORY.length) { el.innerHTML = '<div class="empty-history">Sin analisis aun.<br>El primero tarda 10 segundos.</div>'; return; }
+  var html = "";
+  HISTORY.slice().reverse().slice(0,15).forEach(function(h) {
+    var dc = h.veredicto === "TOMAR" ? "var(--green)" : h.veredicto === "NEGOCIAR" ? "var(--amber)" : "var(--red)";
+    var fecha = new Date(h.fecha).toLocaleDateString("es-ES",{day:"numeric",month:"short"});
+    html += '<div class="history-item">'
+      + '<div class="hi-dot" style="background:'+dc+'"></div>'
+      + '<div class="hi-info">'
+        + '<div class="hi-title">'+(h.zona||"Sin zona")+' - '+(h.precio||"--")+' EUR/mes</div>'
+        + '<div class="hi-meta">'+fecha+' - '+h.tipo+' - '+h.habitaciones+' habs</div>'
+      + '</div>'
+      + '<div class="hi-score" style="color:'+dc+'">'+h.score+'</div>'
+      + '</div>';
+  });
+  el.innerHTML = html;
+}
+function detectarZona(texto) {
+  if (!texto) return null;
+  var lower = texto.toLowerCase();
+  var best = null; var bestPrice = 0;
+  Object.keys(ZONAS).forEach(function(z) { if (lower.indexOf(z) !== -1 && ZONAS[z] > bestPrice) { best = z; bestPrice = ZONAS[z]; } });
+  return best ? { nombre: best, precioRef: bestPrice } : { nombre: "Madrid", precioRef: 700 };
+}
+function formatEUR(n) {
+  if (isNaN(n) || n === null) return "-- EUR";
+  var sign = n < 0 ? "-" : "";
+  return sign + Math.abs(Math.round(n)).toLocaleString("es-ES") + " EUR";
+}
+function calcularScore(ratio, margen, ext, zona, habPrecio) {
+  var s = 0;
+  if (ratio >= 2.2) s += 40; else if (ratio >= 2.0) s += 36; else if (ratio >= 1.7) s += 28; else if (ratio >= 1.5) s += 18; else if (ratio >= 1.3) s += 8;
+  if (margen >= 600) s += 20; else if (margen >= 400) s += 16; else if (margen >= 250) s += 10; else if (margen >= 100) s += 5;
+  if (ext.estado === "excelente") s += 10; else if (ext.estado === "bueno") s += 7; else if (ext.estado === "regular") s += 3;
+  if (ext.amueblado) s += 5;
+  if (ext.ascensor) s += 5;
+  if (ext.gastos_incluidos) s += 5;
+  if (ext.banos >= 2) s += 5;
+  if (habPrecio && zona && habPrecio <= zona.precioRef * 0.9) s += 10;
+  else if (habPrecio && zona && habPrecio <= zona.precioRef) s += 5;
+  return Math.min(100, Math.max(0, Math.round(s)));
+}
+function statCard(label, value, cls, sub) {
+  return '<div class="stat-item"><div class="stat-label">'+label+'</div><div class="stat-value '+cls+'">'+value+'</div><div class="stat-sub">'+sub+'</div></div>';
+}
+function generarRazon(r) {
+  var zona = r.zona.nombre;
+  if (r.veredicto === "TOMAR") return "Excelente oportunidad en "+zona+". Ratio "+r.ratio.toFixed(2)+"x con margen mensual de "+formatEUR(r.margenMensual)+". El precio por habitacion de "+formatEUR(r.habPrecio)+" esta alineado con el mercado de la zona. Contacta al propietario hoy mismo.";
+  if (r.veredicto === "NEGOCIAR") {
+    var desc = r.precioAnuncio - r.precioPiso;
+    return "Inmueble con potencial en "+zona+" pero los numeros requieren ajuste. Necesitas bajar el precio a "+formatEUR(r.precioPiso)+(desc > 0 ? " (descuento de "+formatEUR(desc)+")" : "")+". Usa el argumento de gestion garantizada y ocupacion rapida para negociar.";
+  }
+  return "El ratio de "+r.ratio.toFixed(2)+"x en "+zona+" no genera margen suficiente al precio actual. Margen mensual de solo "+formatEUR(r.margenMensual)+". Descarta y busca una opcion mas rentable en la zona o a un precio menor.";
+}
+function renderBarChart(r) {
+  var items = [
+    { n: "Tu precio/hab", v: r.habPrecio, color: r.veredicto==="TOMAR"?"#3FB950":r.veredicto==="NEGOCIAR"?"#E3B341":"#F85149" },
+    { n: "Ref. "+r.zona.nombre, v: r.zona.precioRef, color: "#58A6FF" },
+    { n: "Madrid Centro", v: 800, color: "#484F58" },
+    { n: "Madrid Media", v: 700, color: "#484F58" },
+    { n: "Madrid Sur", v: 560, color: "#484F58" }
+  ];
+  var max = Math.max.apply(null, items.map(function(i) { return i.v; }));
+  var html = "";
+  items.forEach(function(it) {
+    var pct = Math.round(it.v / max * 100);
+    html += '<div class="bar-row"><div class="bar-label">'+it.n+'</div><div class="bar-track"><div class="bar-fill" style="width:'+pct+'%;background:'+it.color+'"></div></div><div class="bar-val">'+it.v+' EUR</div></div>';
+  });
+  document.getElementById("bar-chart").innerHTML = html;
+}
+function generarOutreach(r) {
+  var zona = r.zona.nombre;
+  var msg = "Hola, vi tu anuncio en Idealista sobre el piso en "+zona+".\n\nSoy gestor de habitaciones con sistema de analisis IA. Gestiono el proceso completo: busco y verifico inquilinos, analizo su compatibilidad y solo te presento candidatos cualificados.\n\nSolo cobro si la habitacion queda alquilada. Podrias estar disponible esta semana para comentarlo?\n\nUn saludo.";
+  var email = "Asunto: Propuesta gestion habitaciones - Piso en "+zona+"\n\nBuenas tardes,\n\nMe pongo en contacto por su anuncio de alquiler en "+zona+".\n\nSoy responsable de MADY, plataforma de gestion inteligente de habitaciones en Madrid. Le ofrezco:\n\n- Captacion y verificacion de inquilinos mediante analisis de compatibilidad con IA\n- Solo candidatos cualificados: solventes, con referencias y contrato\n- Gestion completa sin coste hasta la firma del contrato\n- Soporte durante el primer mes de convivencia\n\nSin riesgo para usted: no paga nada hasta que la habitacion este ocupada con el inquilino correcto.\n\nEstaria disponible para una breve llamada esta semana?\n\nAtentamente,\nGeraldo Meneses\nMADY - Gestion Inteligente de Habitaciones Madrid";
+  document.getElementById("outreach-msg").textContent = msg;
+  document.getElementById("outreach-email").textContent = email;
+}
+function mostrarResultado(r) {
+  var area = document.getElementById("result-area"); area.classList.add("visible");
+  var vcls = r.veredicto==="TOMAR"?"tomar":r.veredicto==="NEGOCIAR"?"negociar":"descartar";
+  var vicon = r.veredicto==="TOMAR"?"&#9989;":r.veredicto==="NEGOCIAR"?"&#9888;":"&#10060;";
+  document.getElementById("verdict-header").className = "verdict-header "+vcls;
+  document.getElementById("verdict-icon").innerHTML = vicon;
+  document.getElementById("verdict-label").textContent = r.veredicto;
+  document.getElementById("verdict-score").textContent = r.score;
+  document.getElementById("verdict-reason").textContent = generarRazon(r);
+  var ratioC = r.ratio>=1.8?"green":r.ratio>=1.4?"amber":"red";
+  var margenC = r.margenMensual>=300?"green":r.margenMensual>=100?"amber":"red";
+  var yieldC = r.yieldAnual>=20?"green":r.yieldAnual>=10?"amber":"red";
+  document.getElementById("stats-grid").innerHTML =
+    statCard("Ratio ingresos/coste", r.ratio.toFixed(2)+"x", ratioC, "Ingreso bruto / coste mensual") +
+    statCard("Margen mensual", formatEUR(r.margenMensual), margenC, "Despues de coste y gastos") +
+    statCard("Yield anual est.", r.yieldAnual.toFixed(1)+"%", yieldC, "Retorno sobre coste anual") +
+    statCard("Ingreso bruto/mes", formatEUR(r.ingresoBruto), "", r.numHabs+" habs x "+formatEUR(r.habPrecio)) +
+    statCard("Beneficio total/ano", formatEUR(r.beneficioTotal), r.beneficioTotal>0?"green":"red", "Margen + comisiones colocacion") +
+    statCard("Comisiones/ano", formatEUR(r.comisionesAno), "amber", r.numHabs+" habs rotacion 6m");
+  var filas = [
+    {l:"Precio anuncio propietario",v:formatEUR(r.precioAnuncio),c:""},
+    {l:"Tu oferta objetivo",v:formatEUR(r.precioPiso),c:r.precioPiso<r.precioAnuncio?"green":""},
+    {l:"Descuento a negociar",v:r.precioAnuncio>r.precioPiso?formatEUR(r.precioAnuncio-r.precioPiso):"Sin descuento",c:"amber"},
+    {l:"Ingreso bruto mensual",v:formatEUR(r.ingresoBruto),c:""},
+    {l:"Gastos estimados",v:"- "+formatEUR(r.gastos),c:"red"},
+    {l:"Margen operativo/mes",v:formatEUR(r.margenMensual),c:margenC},
+    {l:"Precio ref. zona",v:r.zona.precioRef+" EUR/hab",c:""},
+    {l:"Tu precio vs mercado",v:r.habPrecio<=r.zona.precioRef?"-"+(r.zona.precioRef-r.habPrecio)+" EUR (ok)":"+"+(r.habPrecio-r.zona.precioRef)+" EUR (alto)",c:r.habPrecio<=r.zona.precioRef?"green":"amber"}
+  ];
+  document.getElementById("breakdown-rows").innerHTML = filas.map(function(f) {
+    return '<div class="breakdown-row"><div class="br-label">'+f.l+'</div><div class="br-value '+f.c+'">'+f.v+'</div></div>';
+  }).join("");
+  renderBarChart(r);
+  generarOutreach(r);
+  setTimeout(function() { area.scrollIntoView({ behavior: "smooth" }); }, 100);
+}
+function guardarHistorial(r) {
+  HISTORY.push({
+    id: Date.now(), fecha: new Date().toISOString(),
+    url: r.url, zona: r.zona.nombre, precio: r.precioPiso,
+    habitaciones: r.numHabs, tipo: r.tipo==="habitacion"?"Hab.":"Piso",
+    ratio: r.ratio.toFixed(2), margen: r.margenMensual,
+    score: r.score, veredicto: r.veredicto
+  });
+  saveHistory(); renderHistory(); updateStats();
+}
+
+function analizarInmueble() {
+  var url = document.getElementById("input-url").value.trim();
+  var texto = document.getElementById("input-texto").value.trim();
+  var tipo = document.getElementById("input-tipo").value;
+  var precioInput = parseFloat(document.getElementById("input-precio").value) || 0;
+  var oferta = parseFloat(document.getElementById("input-oferta").value);
+  var habPrecio = parseFloat(document.getElementById("input-hab-precio").value);
+  var numHabsInput = parseInt(document.getElementById("input-num-habs").value) || 0;
+  var comision = parseFloat(document.getElementById("input-comision").value) || 200;
+  var errEl = document.getElementById("error-box");
+  errEl.classList.remove("visible");
+  if (!texto || texto.length < 20) { errEl.textContent = "Por favor pega el texto del anuncio. Necesito la descripcion basica del inmueble."; errEl.classList.add("visible"); return; }
+  if (!oferta || !habPrecio) { errEl.textContent = "Completa el precio que ofreceras al propietario y el precio por habitacion."; errEl.classList.add("visible"); return; }
+  var btn = document.getElementById("btn-analyze");
+  var btnText = document.getElementById("btn-text");
+  var spinner = document.getElementById("spinner");
+  btn.disabled = true; btnText.textContent = "Analizando con IA..."; spinner.style.display = "block";
+
+  var prompt = 'Eres el motor de analisis de MADY, empresa de gestion de habitaciones en Madrid. Analiza el anuncio y responde UNICAMENTE con un objeto JSON valido. Sin markdown, sin texto adicional, sin backticks.\n\nANUNCIO:\n'+texto+'\n\nURL: '+(url||"no proporcionada")+'\n\nEXTRAE estos campos exactos:\n- zona: string con nombre del barrio de Madrid\n- metros: number con m2 o null\n- habitaciones: number de habitaciones\n- banos: number de banos\n- amueblado: boolean\n- gastos_incluidos: boolean\n- ascensor: boolean\n- planta: string o null\n- estado: "excelente" | "bueno" | "regular" | "reformar"\n- precio_anuncio: number en EUR o null\n- extras: array de strings con extras (terraza, parking, etc)\n- resumen: string de 1 linea describiendo el inmueble\n\nRespuesta: SOLO el JSON, nada mas.';
+
+  fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: "claude-sonnet-4-20250514",
+      max_tokens: 800,
+      messages: [{ role: "user", content: prompt }]
+    })
+  }).then(function(res) {
+    return res.json();
+  }).then(function(data) {
+    var raw = (data.content && data.content[0] && data.content[0].text) || "{}";
+    var ext = {};
+    try { ext = JSON.parse(raw.replace(/```json|```/g, "").trim()); } catch(e) { ext = {}; }
+
+    var numHabs = numHabsInput || ext.habitaciones || 3;
+    var precioAnuncio = precioInput || parseFloat(ext.precio_anuncio) || oferta;
+    var precioPiso = oferta;
+    var zona = detectarZona((ext.zona || "") + " " + texto);
+    var ingresoBruto = habPrecio * numHabs;
+    var gastosEst = ext.gastos_incluidos ? precioPiso * 0.07 : precioPiso * 0.12;
+    var margenMensual = ingresoBruto - precioPiso - gastosEst;
+    var ratio = ingresoBruto / precioPiso;
+    var yieldAnual = margenMensual > 0 ? (margenMensual * 12) / (precioPiso * 12) * 100 : 0;
+    var comisionesAno = numHabs * comision * 2;
+    var beneficioTotal = (margenMensual * 12) + comisionesAno;
+    var score = calcularScore(ratio, margenMensual, ext, zona, habPrecio);
+    var veredicto = score >= 70 ? "TOMAR" : score >= 45 ? "NEGOCIAR" : "DESCARTAR";
+
+    lastResult = {
+      url: url, extracted: ext, zona: zona,
+      precioPiso: precioPiso, precioAnuncio: precioAnuncio,
+      habPrecio: habPrecio, numHabs: numHabs,
+      ingresoBruto: ingresoBruto, gastos: gastosEst,
+      margenMensual: margenMensual, ratio: ratio,
+      yieldAnual: yieldAnual, comisionesAno: comisionesAno,
+      beneficioTotal: beneficioTotal, score: score,
+      veredicto: veredicto, tipo: tipo, comision: comision
+    };
+    mostrarResultado(lastResult);
+    guardarHistorial(lastResult);
+    btn.disabled = false; btnText.textContent = "Analizar con IA"; spinner.style.display = "none";
+  }).catch(function(err) {
+    console.error(err);
+    document.getElementById("error-box").textContent = "Error al conectar con la IA. Verifica tu conexion e intentalo de nuevo.";
+    document.getElementById("error-box").classList.add("visible");
+    btn.disabled = false; btnText.textContent = "Analizar con IA"; spinner.style.display = "none";
+  });
+}
+
+function copiarTexto(id, btnId) {
+  var txt = document.getElementById(id).textContent;
+  var btn = document.getElementById(btnId);
+  navigator.clipboard.writeText(txt).then(function() {
+    btn.textContent = "Copiado!"; btn.classList.add("copied");
+    setTimeout(function() { btn.textContent = "Copiar"; btn.classList.remove("copied"); }, 2000);
+  }).catch(function() {
+    var ta = document.createElement("textarea");
+    ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); document.execCommand("copy");
+    document.body.removeChild(ta);
+    btn.textContent = "Copiado!"; btn.classList.add("copied");
+    setTimeout(function() { btn.textContent = "Copiar"; btn.classList.remove("copied"); }, 2000);
+  });
+}
+
+/* PORTALES DROPDOWN */
+var pbtn = document.getElementById("btn-portales");
+var pmenu = document.getElementById("portales-menu");
+if (pbtn && pmenu) {
+  pbtn.addEventListener("click", function(e) {
+    e.stopPropagation();
+    pmenu.style.display = pmenu.style.display === "none" ? "block" : "none";
+  });
+  document.addEventListener("click", function() { if (pmenu) pmenu.style.display = "none"; });
+}
+
+/* PORTALES DROPDOWN */
+var pbtn = document.getElementById("btn-portales");
+var pmenu = document.getElementById("portales-menu");
+if (pbtn && pmenu) {
+  pbtn.addEventListener("click", function(e) {
+    e.stopPropagation();
+    pmenu.style.display = pmenu.style.display === "none" ? "block" : "none";
+  });
+  document.addEventListener("click", function() { if (pmenu) pmenu.style.display = "none"; });
+}
+
+/* INIT */
+loadHistory();
+document.getElementById("btn-analyze").addEventListener("click", analizarInmueble);
+document.getElementById("btn-copy-msg").addEventListener("click", function() { copiarTexto("outreach-msg", "btn-copy-msg"); });
+document.getElementById("btn-copy-email").addEventListener("click", function() { copiarTexto("outreach-email", "btn-copy-email"); });
+
+})();
+</script>
+
+</body>
+</html>
